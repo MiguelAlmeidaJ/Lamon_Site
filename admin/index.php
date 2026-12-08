@@ -2,22 +2,22 @@
 require dirname(__DIR__).'/includes/app.php';
 $error='';
 if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='login'){
- check();try{$q=db()->prepare('SELECT id,password_hash FROM admin_users WHERE email=?');$q->execute([trim((string)($_POST['email']??''))]);$user=$q->fetch();if(!$user||!password_verify((string)($_POST['password']??''),$user['password_hash']))throw new RuntimeException('E-mail ou senha inválidos.');session_regenerate_id(true);$_SESSION['uid']=(int)$user['id'];go('admin/index.php?page=dashboard');}catch(Throwable $e){$error=$e->getMessage();}
+ check();try{$q=db()->prepare('SELECT id,password_hash FROM admin_users WHERE email=?');$q->execute([trim((string)($_POST['email']??''))]);$user=$q->fetch();if(!$user||!password_verify((string)($_POST['password']??''),$user['password_hash']))throw new RuntimeException('E-mail ou senha inválidos.');session_regenerate_id(true);$_SESSION['uid']=(int)$user['id'];go('admin/?page=dashboard');}catch(Throwable $e){$error=$e->getMessage();}
 }
 if(empty($_SESSION['uid'])){
- head('Entrar na administração');?><main class="auth-bg"><div class="auth-card"><a href="<?=h(u())?>"><?=brand()?></a><span class="eyebrow d-block mt-4">ÁREA RESTRITA</span><h1>Bem-vindo de volta.</h1><p>Acesse o painel de controle da Lamon.</p><?php if($error):?><div class="alert alert-danger"><?=h($error)?></div><?php endif;?><form method="post"><?=token()?><input type="hidden" name="action" value="login"><label class="form-label">E-mail</label><input class="form-control mb-3" type="email" name="email" autocomplete="username" required><label class="form-label">Senha</label><input class="form-control mb-4" type="password" name="password" autocomplete="current-password" required><button class="btn btn-primary w-100">Entrar no painel <i class="bi bi-arrow-right ms-2"></i></button></form><div class="small text-muted mt-4">Primeira instalação? <a href="<?=h(u('admin/install.php'))?>">Configurar o site</a></div></div></main></body></html><?php exit;
+ head('Entrar na administração');?><main class="auth-bg"><div class="auth-card"><a href="<?=h(u())?>"><?=brand()?></a><span class="eyebrow d-block mt-4">ÁREA RESTRITA</span><h1>Bem-vindo de volta.</h1><p>Acesse o painel de controle da Lamon.</p><?php if($error):?><div class="alert alert-danger"><?=h($error)?></div><?php endif;?><form method="post"><?=token()?><input type="hidden" name="action" value="login"><label class="form-label">E-mail</label><input class="form-control mb-3" type="email" name="email" autocomplete="username" required><label class="form-label">Senha</label><input class="form-control mb-4" type="password" name="password" autocomplete="current-password" required><button class="btn btn-primary w-100">Entrar no painel <i class="bi bi-arrow-right ms-2"></i></button></form><div class="small text-muted mt-4">Primeira instalação? <a href="<?=h(u('admin/install'))?>">Configurar o site</a></div></div></main></body></html><?php exit;
 }
 $page=(string)($_GET['page']??'dashboard');
 if(!in_array($page,['dashboard','maintenance','brand','links'],true))$page='dashboard';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  check();$action=(string)($_POST['action']??'');
  try{
-  if($action==='logout'){$_SESSION=[];session_regenerate_id(true);go('admin/index.php');}
-  if($action==='migrate'){notice(migrate().' migration(s) executada(s).');go('admin/index.php?page=maintenance');}
+  if($action==='logout'){$_SESSION=[];session_regenerate_id(true);go('admin/');}
+  if($action==='migrate'){notice(migrate().' migration(s) executada(s).');go('admin/?page=maintenance');}
   if($action==='brand'){
    foreach(['primary','secondary','gold','gold_light'] as $name){$color=(string)($_POST[$name]??'');if(!preg_match('/^#[0-9a-fA-F]{6}$/D',$color))throw new RuntimeException('Cor hexadecimal inválida.');save_opt($name,$color);}
    foreach(['logo','logo_dark','favicon'] as $name){$path=upload($name,$name==='favicon');if($path!==null)save_opt($name,$path);}
-   notice('Identidade visual atualizada.');go('admin/index.php?page=brand');
+   notice('Identidade visual atualizada.');go('admin/?page=brand');
   }
   if(in_array($action,['save_link','archive_link','restore_link','delete_link'],true)){
    $id=(int)($_POST['id']??0);
@@ -26,14 +26,14 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if($name===''||$title===''||mb_strlen($name)>120||mb_strlen($title)>120||strlen($href)>2048||!valid_link($href))throw new RuntimeException('Preencha nome, título e um link válido (https, mailto, tel ou caminho interno).');
     if($id>0){$q=db()->prepare('UPDATE site_links SET name=?,title=?,icon=?,href=?,new_tab=?,sort_order=? WHERE id=?');$q->execute([$name,$title,$i,$href,$newtab,$order,$id]);}
     else{$q=db()->prepare('INSERT INTO site_links (name,title,icon,href,new_tab,sort_order) VALUES (?,?,?,?,?,?)');$q->execute([$name,$title,$i,$href,$newtab,$order]);}
-    notice('Link salvo.');go('admin/index.php?page=links');
+    notice('Link salvo.');go('admin/?page=links');
    }
    if($id<1)throw new RuntimeException('Identificador inválido.');
    if($action==='delete_link'){$q=db()->prepare('DELETE FROM site_links WHERE id=?');$q->execute([$id]);}
    else{$q=db()->prepare('UPDATE site_links SET status=? WHERE id=?');$q->execute([$action==='archive_link'?'archived':'active',$id]);}
-   notice('Link atualizado.');go('admin/index.php?page=links');
+   notice('Link atualizado.');go('admin/?page=links');
   }
- }catch(Throwable $e){notice($e->getMessage(),'danger');go('admin/index.php?page='.$page);}
+ }catch(Throwable $e){notice($e->getMessage(),'danger');go('admin/?page='.$page);}
 }
 $titles=['dashboard'=>'Visão geral','maintenance'=>'Manutenção','brand'=>'Identidade visual','links'=>'Gerenciar links'];atop($titles[$page],$page);
 if($page==='dashboard'){
