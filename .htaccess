@@ -6,3 +6,20 @@ Require all denied
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"
 </IfModule>
+
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Redirect only explicit browser requests, never internal rewrites.
+# Preserve POST bodies with 308 and keep query strings.
+RewriteCond %{THE_REQUEST} \s/+index\.php(?:[?\s]) [NC]
+RewriteRule ^index\.php$ / [R=308,L,NE]
+RewriteCond %{THE_REQUEST} \s/+links\.php(?:[?\s]) [NC]
+RewriteRule ^links\.php$ /links [R=308,L,NE]
+RewriteCond %{THE_REQUEST} \s/+admin/index\.php(?:[?\s]) [NC]
+RewriteRule ^admin/index\.php$ /admin/ [R=308,L,NE]
+RewriteCond %{THE_REQUEST} \s/+admin/install\.php(?:[?\s]) [NC]
+RewriteRule ^admin/install\.php$ /admin/install [R=308,L,NE]
+RewriteRule ^links/?$ links.php [END]
+RewriteRule ^admin/install/?$ admin/install.php [END]
+</IfModule>
