@@ -13,7 +13,7 @@ try {
 <main class="bio-page">
   <div class="bio-shell">
     <div class="bio-identity">
-      <div class="bio-logo"><?=brand()?></div>
+      <div class="bio-logo"><?=brand(true)?></div>
       <span class="bio-kicker"><i class="bi bi-patch-check" aria-hidden="true"></i> CANAIS OFICIAIS</span>
       <h1>Lamon Serviços</h1>
       <p>Gestão condominial, confiança e capacitação.</p>
